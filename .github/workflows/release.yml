@@ -1,0 +1,62 @@
+---
+# Builds fotosort for macOS, Windows and Linux when a version tag (v1.2.3) is
+# pushed and attaches archives and their checksums to a GitHub release.
+# Archives keep the executable bit that a browser download of a bare binary
+# loses. Their names have no version, so links to the latest release work.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check that the tag is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      - name: Build
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            os="${target%/*}"; arch="${target#*/}"
+            name="fotosort_${os}_${arch}"
+            ext=""; [ "$os" = windows ] && ext=".exe"
+            mkdir -p "build/$name"
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go -C go build -trimpath \
+              -ldflags "-s -w -X github.com/benascode/fotosort/go/internal/cli.Version=${VERSION}" \
+              -o "../build/$name/fotosort${ext}" ./cmd/fotosort
+            cp LICENSE "build/$name/"
+            if [ "$os" = windows ]; then
+              (cd "build/$name" && python3 -m zipfile -c "../../dist/$name.zip" fotosort.exe LICENSE)
+            else
+              tar -C "build/$name" --owner=0 --group=0 --numeric-owner \
+                -czf "dist/$name.tar.gz" fotosort LICENSE
+            fi
+          done
+          (cd dist && sha256sum fotosort_* > SHA256SUMS)
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: gh release create "$VERSION" dist/* --verify-tag --generate-notes --title "fotosort $VERSION"

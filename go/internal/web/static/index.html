@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>fotosort</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="i18n.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header id="top">
+  <img src="icon.svg" alt="" width="28" height="28">
+  <h1>fotosort</h1>
+  <div id="languages" class="segments" role="group" aria-label="Language" data-t="aria-label">
+    <button type="button" lang="en" aria-label="English">EN</button>
+    <button type="button" lang="de" aria-label="Deutsch">DE</button>
+  </div>
+  <button id="other-folder" class="quiet" data-t="text" hidden>Other folder</button>
+  <button id="help-open" class="quiet" data-t="text">Help</button>
+  <button id="quit" class="quiet" data-t="text">Quit</button>
+</header>
+<aside id="side" hidden>
+  <div class="status">
+    <p id="progress"></p>
+    <progress id="bar" max="1" value="0" aria-labelledby="progress"></progress>
+    <label class="switch"><input type="checkbox" role="switch" id="only-open"> <span data-t="text">Only open events</span></label>
+  </div>
+  <nav id="list" aria-label="Events" data-t="aria-label"></nav>
+  <div class="steps">
+    <button id="to-undated"></button>
+    <button id="to-finish" class="primary" data-t="text">Review and copy</button>
+  </div>
+</aside>
+<main>
+  <section id="choose" hidden>
+    <div class="head">
+      <h2 data-t="text">Choose your photo folder</h2>
+      <p class="muted" data-t="text">fotosort copies the photos and videos in it, including all subfolders, into one folder per event. The originals are not changed.</p>
+      <div class="tools" id="recent"></div>
+      <form id="path-form">
+        <input id="path" aria-label="Photo folder" data-t="aria-label" autocomplete="off" spellcheck="false">
+        <button data-t="text">Go</button>
+      </form>
+      <div class="tools" id="places"></div>
+    </div>
+    <div id="folders"></div>
+    <form id="open-form">
+      <p id="chosen"></p>
+      <label for="destination" data-t="text">Copy to</label>
+      <input id="destination" autocomplete="off" spellcheck="false">
+      <button class="primary" data-t="text">Read this folder</button>
+    </form>
+  </section>
+  <section id="reading" hidden>
+    <div class="card">
+      <h2 data-t="text">Reading your photos</h2>
+      <progress id="reading-bar" aria-labelledby="reading-info"></progress>
+      <p id="reading-info" class="muted" role="status"></p>
+    </div>
+  </section>
+  <section id="bye" hidden>
+    <div class="card">
+      <h2 data-t="text">fotosort has quit</h2>
+      <p class="muted" data-t="text">Your input is saved. You can close this page.</p>
+    </div>
+  </section>
+  <section id="event" hidden>
+    <div class="head">
+      <div>
+        <h2 id="title"></h2>
+        <p id="info" class="muted"></p>
+      </div>
+      <form id="name-form">
+        <input id="name" list="known" placeholder="What was the event?" autocomplete="off" maxlength="80" aria-label="Event name" data-t="placeholder aria-label">
+        <datalist id="known"></datalist>
+        <button class="primary" data-t="text">Save and next</button>
+        <button type="button" id="skip" title="Put the photos into _Misc" data-t="text title">Skip</button>
+      </form>
+      <div class="tools">
+        <button id="merge-prev" class="small"></button>
+        <button id="merge-next" class="small"></button>
+        <button id="split-days" class="small" data-t="text">One event per day</button>
+        <button id="reopen" class="small" data-t="text">Reopen</button>
+      </div>
+    </div>
+    <div id="photos"></div>
+  </section>
+  <section id="undated" hidden>
+    <div class="head">
+      <h2 data-t="text">Without date</h2>
+      <p class="muted" data-t="text">The capture date of these files is unknown. Scans only tell when they were scanned. Select photos and enter a date, or use the date shown below them if it looks right. Everything left here is copied to “_No date”.</p>
+    </div>
+    <div id="undated-photos" class="grid"></div>
+  </section>
+  <section id="finish" hidden>
+    <div class="head">
+      <h2 data-t="text">Review and copy</h2>
+      <p id="target" class="muted"></p>
+    </div>
+    <div class="body">
+      <dl id="summary"></dl>
+      <div id="small" class="tools">
+        <label for="small-max" data-t="text">Skip open events with at most this many photos:</label>
+        <input id="small-max" type="number" min="1" value="3">
+        <button id="skip-small" class="small" data-t="text">Skip them</button>
+      </div>
+      <button id="copy" class="primary" data-t="text">Copy now</button>
+      <progress id="copy-bar" max="1" value="0" aria-labelledby="copy-info" hidden></progress>
+      <div id="copy-info" role="status"></div>
+      <div id="report"></div>
+    </div>
+  </section>
+</main>
+<div id="selection" role="toolbar" aria-label="Selection" data-t="aria-label" hidden>
+  <strong id="selected"></strong>
+  <span class="group">
+    <input type="date" id="date" aria-label="New date" data-t="aria-label">
+    <button id="set-date" class="primary" data-t="text">Set date</button>
+    <button id="file-date" data-t="text">Use date shown</button>
+  </span>
+  <span id="shift" class="group">
+    <input type="number" id="hours" step="0.25" aria-label="Hours" placeholder="± h" data-t="aria-label">
+    <button id="set-shift" title="For a wrong camera clock or time zone" data-t="text title">Shift time</button>
+  </span>
+  <button id="clear" class="quiet" data-t="text">Clear selection</button>
+</div>
+<dialog id="viewer" aria-labelledby="caption">
+  <div id="stage"></div>
+  <button id="prev" aria-label="Previous" data-t="aria-label">‹</button>
+  <button id="next" aria-label="Next" data-t="aria-label">›</button>
+  <p id="caption"></p>
+  <button id="close" aria-label="Close" data-t="aria-label">✕</button>
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  <header>
+    <h2 id="help-title" data-t="text">Help</h2>
+    <button id="help-close" class="quiet" aria-label="Close" data-t="aria-label">✕</button>
+  </header>
+  <div>
+    <h3 data-t="text">In short</h3>
+    <ol>
+      <li data-t="text">Choose the folder with your photos. fotosort reads them and groups them by date.</li>
+      <li data-t="text">Type a name for each event and press Enter to get to the next one. Events with the same name share one folder.</li>
+      <li data-t="text">Open “Review and copy” and choose “Copy now”. Events without a name are left out until you name or skip them.</li>
+    </ol>
+    <p data-t="text">You can stop at any time and continue later. The originals are never changed.</p>
+    <h3 data-t="text">Change events</h3>
+    <ul>
+      <li data-t="text">“Split here” below a photo starts a new event with it. “Merge with previous” and “Merge with next” join two events.</li>
+      <li data-t="text">Tick photos to correct their date or time. Shift-click selects a range.</li>
+      <li data-t="text">“Without date” lists files whose capture date is unknown.</li>
+    </ul>
+    <h3 data-t="text">Where the files go</h3>
+    <ul>
+      <li data-t="text">Named events: a folder with the name. The date and time are in the file names.</li>
+      <li data-t="text">Skipped events: _Misc, by year. Files without a date: _No date.</li>
+      <li data-t="text">Identical duplicates are not copied, but listed under “Review and copy”.</li>
+    </ul>
+    <h3 data-t="text">Quit and continue</h3>
+    <p data-t="text">Choose “Quit”. If you started fotosort like an application, you can also just close the page: it ends by itself after a minute.</p>
+    <p><span data-t="text">All commands for the terminal are shown by:</span> <code>fotosort help</code></p>
+  </div>
+</dialog>
+<div id="error" role="alert" hidden></div>
+</body>
+</html>

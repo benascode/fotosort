@@ -1,0 +1,4 @@
+github.com/gen2brain/h265 v0.3.4 h1:TY2Vxp+QbrTJTkfKe2ooOpJdN1Ox+hkRL0eNaJLVsrw=
+github.com/gen2brain/h265 v0.3.4/go.mod h1:xR/WG8zUmzFC4GpeiRwBX/ERtlu3hamQcAgD76/8rcI=
+golang.org/x/image v0.49.0 h1:Qtqdy1fMtVp/Lg1555q6Xv/m6KmImY62ehi5b+qsbxI=
+golang.org/x/image v0.49.0/go.mod h1:Z/n6QWDp5NMaE+pq/cGnoSYXTDNMrrvXbw32qa2azgM=

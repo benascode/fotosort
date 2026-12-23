@@ -1,0 +1,29 @@
+---
+version: "2"
+linters:
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - nolintlint
+    - revive
+    - unconvert
+    - usestdlibvars
+  settings:
+    gosec:
+      excludes:
+        - G115 # integer conversions in the metadata parser are bounds checked
+        - G204 # runs fixed system tools with file names as arguments
+        - G301 # sorted folders get the usual permissions
+        - G302 # so do copied files
+        - G304 # reads the files the user points it to
+        - G306 # see G302
+        - G703 # paths come from the user's own folders
+  exclusions:
+    presets:
+      - std-error-handling
+formatters:
+  enable:
+    - gofmt
+    - goimports
